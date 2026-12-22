@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yohannes: signal from noise</title>
+<meta name="claude:search" content="An animated portfolio site for Yohannes, a full-stack developer. Thousands of particles spell his name and reshape into project symbols as you scroll; the pointer pushes them and a click sends a shockwave.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07040f;--ink:#f6f1ff;--dim:#b9aed1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Sora,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+section{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 9vh;pointer-events:none}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;margin:0 0 12px;font-size:clamp(26px,4.5vw,52px);line-height:1.15}
+p{margin:0;max-width:44ch;color:var(--dim);text-shadow:0 0 12px var(--bg)}
+a{color:var(--ink);pointer-events:auto}
+nav,#term{position:fixed;z-index:2;right:16px}
+nav{top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:8px}
+button,input{font:inherit;font-size:14px;color:var(--ink);background:#150e26;border:1px solid #4a3b70;border-radius:8px;padding:9px 14px}
+button{cursor:pointer}:focus-visible{outline:2px solid #43e8d8}
+#term{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 32px));background:#0d0819f2;border:1px solid #4a3b70;border-radius:12px;padding:12px}
+#term[hidden]{display:none}#out{height:180px;overflow:auto;white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace}
+#term input{width:100%;box-sizing:border-box}small{display:block;margin-top:10px;color:#8f83aa}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<nav><button id="snd" aria-pressed="false">Sound off</button><button id="tb">Terminal</button></nav>
+<div id="term" hidden><div id="out" aria-live="polite">Type help and press Enter.
+</div><input id="in" aria-label="Terminal command" autocomplete="off" autocapitalize="off"></div>
+<main>
+<section><h1>I find the signal in the noise.</h1><p>Yohannes, senior full-stack developer in Addis Ababa. Move your pointer through me, click to blast, then scroll.</p></section>
+<section><h2>Zeta OSINT</h2><p>A multi-tenant intelligence platform with a RAG chatbot and observability built in.</p><small>Multi-tenant, retrieval-augmented chat, monitoring</small></section>
+<section><h2>CaseTrack</h2><p>Case management locked down with MFA, role separation and tamper-evident audit logs.</p><small>FastAPI, PostgreSQL, MinIO, React and Next.js</small></section>
+<section><h2>SELAM</h2><p>Social media intelligence for financial sector oversight.</p></section>
+<section><h2>Gurshago</h2><p>Food delivery for Addis, with a brand rooted in the gursha.</p></section>
+<section><h2>What I build with</h2><p>Python, FastAPI, Django, PostgreSQL, Docker, Kubernetes, React, Next.js, Flutter, PyTorch and LangChain.</p></section>
+<section><h2>Got a hard problem?</h2><p>Find me at <a href="https://github.com/yohannes003" target="_blank" rel="noopener">github.com/yohannes003</a></p></section>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),o=document.createElement('canvas'),g=o.getContext('2d',{willReadFrequently:true});
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const colors=['#b79cff','#43e8d8','#ffb23e','#ff5c8a','#8dff7a','#6fb6ff','#f6f1ff'];
+let ax=0,ay=0,last=-1,ac=null,sound=false;
+let W,H,S=[],P=[],m={x:-999,y:-999},cur=0;
+const N=innerWidth<700?1800:4200,TAU=7;
+function line(a,b,d,e){g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.stroke()}
+function ring(a,b,r,ry){g.beginPath();g.ellipse(a,b,r,ry||r,0,0,TAU);g.stroke()}
+const draw=[
+ (u)=>{g.textAlign='center';g.textBaseline='middle';let f=Math.min(W/7,H*.25);g.font=`800 ${f}px Unbounded,sans-serif`;f*=Math.min(1,W*.9/g.measureText('YOHANNES').width);g.font=`800 ${f}px Unbounded,sans-serif`;g.fillText('YOHANNES',W/2,H*.4)},
+ (u,a,b)=>{ring(a,b,u);ring(a,b,u,u*.35);ring(a,b,u*.4,u);line(a,b-u,a,b+u)},
+ (u,a,b)=>{g.fillRect(a-u*.8,b-u*.1,u*1.6,u*1.1);g.beginPath();g.arc(a,b-u*.4,u*.5,Math.PI,0);g.lineTo(a+u*.5,b);g.moveTo(a-u*.5,b-u*.4);g.lineTo(a-u*.5,b);g.stroke();g.clearRect(a-u*.08,b+u*.2,u*.16,u*.4)},
+ (u,a,b)=>{[.3,.6,.4,1,.7,1.5,.9,1.9].forEach((h,i)=>g.fillRect(a-u*1.3+i*u*.34,b+u-h*u,u*.2,h*u))},
+ (u,a,b)=>{ring(a,b,u);ring(a,b,u*.65);for(let i=0;i<6;i++){g.beginPath();g.arc(a+Math.cos(i)*u*.35,b+Math.sin(i)*u*.35,u*.16,0,TAU);g.fill()}},
+ (u,a,b)=>{[-.6,0,.6].forEach(d=>{const y=b+d*u;g.beginPath();g.moveTo(a-u*1.2,y);g.lineTo(a,y-u*.45);g.lineTo(a+u*1.2,y);g.lineTo(a,y+u*.45);g.closePath();g.stroke()})},
+ (u,a,b)=>{g.textAlign='center';g.textBaseline='middle';g.font=`800 ${Math.min(W/6,H*.22)}px Unbounded,sans-serif`;g.fillText('HIRE ME',a,H*.4)}
+];
+function build(){
+ const r=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);
+ o.width=W;o.height=H;
+ S=draw.map(f=>{g.clearRect(0,0,W,H);g.fillStyle=g.strokeStyle='#fff';const u=Math.min(W,H)*.22;g.lineWidth=u*.09;f(u,W/2,H*.4);
+  const d=g.getImageData(0,0,W,H).data,pts=[];for(let j=0;j<H;j+=3)for(let i=0;i<W;i+=3)if(d[(j*W+i)*4+3]>128)pts.push([i,j]);
+  return Array.from({length:N},()=>{const q=pts[Math.random()*pts.length|0]||[W/2,H*.4];return [q[0]-W/2,q[1]-H*.4,(Math.random()-.5)*u*.4]})});
+ const R=Math.min(W,H)*.26;S[1]=S[1].map((q,i)=>{const y=1-2*i/N,r=Math.sqrt(1-y*y),a=i*2.39996;return [Math.cos(a)*r*R,y*R,Math.sin(a)*r*R]});
+ if(!P.length)P=Array.from({length:N},()=>({x:(Math.random()-.5)*W*3,y:(Math.random()-.5)*H*3,z:Math.random()*1500,u:0,v:0,w:0,sx:0,sy:0,k:.008+Math.random()*.022}));
+}
+addEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY});
+addEventListener('pointerleave',()=>m.x=-999);
+addEventListener('pointerdown',e=>{if(still.matches||e.target.closest('nav,#term,a'))return;beep(90,.4);for(const p of P){const a=p.sx-e.clientX,b=p.sy-e.clientY,d=Math.hypot(a,b)||1,f=Math.max(0,1-d/350)*40;p.u+=a/d*f;p.v+=b/d*f;p.w+=(Math.random()-.5)*f}});
+function frame(t){
+ cur=Math.max(0,Math.min(S.length-1,Math.round(scrollY/H)));
+ if(cur!==last){if(last>=0){beep(220+cur*70,.25);if(!still.matches)for(const p of P)p.w+=(Math.random()-.5)*45}last=cur}
+ x.globalCompositeOperation='source-over';x.fillStyle=still.matches?'#07040f':'rgba(7,4,15,.3)';x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='lighter';x.fillStyle=colors[cur];
+ const on=m.x>-999&&!still.matches;
+ ax+=((on?(m.x/W-.5)*.7:0)-ax)*.05;ay+=((on?(m.y/H-.5)*.4:0)-ay)*.05;
+ const yaw=ax+(still.matches?0:cur===1?t/3000:Math.sin(t/2500)*.18),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(ay),sp=Math.sin(ay);
+ for(let i=0;i<N;i++){const p=P[i],q=S[cur][i];
+  if(still.matches){p.x=q[0];p.y=q[1];p.z=q[2]}else{
+   p.u+=(q[0]-p.x)*p.k;p.v+=(q[1]-p.y)*p.k;p.w+=(q[2]-p.z)*p.k;
+   const a=p.sx-m.x,b=p.sy-m.y,d=a*a+b*b;if(d<10000){const n=Math.sqrt(d)||1,f=(100-n)/25;p.u+=a/n*f;p.v+=b/n*f}
+   p.u*=.86;p.v*=.86;p.w*=.86;p.x+=p.u;p.y+=p.v;p.z+=p.w}
+  const X=p.x*cy-p.z*sy,Z=p.x*sy+p.z*cy,Y=p.y*cp-Z*sp,D=p.y*sp+Z*cp,k=800/Math.max(200,800+D);
+  p.sx=W/2+X*k;p.sy=H*.4+Y*k;const z=1.8*k*k;x.fillRect(p.sx,p.sy,z,z)}
+ requestAnimationFrame(frame);
+}
+function beep(f,d){if(!sound)return;const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f/2,ac.currentTime+d);v.gain.setValueAtTime(.08,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+const $=id=>document.getElementById(id);
+$('snd').onclick=e=>{sound=!sound;ac=ac||new AudioContext();ac.resume();e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound);beep(440,.2)};
+$('tb').onclick=()=>{$('term').hidden=!$('term').hidden;if(!$('term').hidden)$('in').focus()};
+const names=['home','zeta','casetrack','selam','gurshago','stack','contact'];
+const cmds={help:'whoami, projects, stack, contact, open <name>, clear\nnames: '+names.join(', '),whoami:'Yohannes, senior full-stack developer, Addis Ababa.',projects:'zeta, casetrack, selam, gurshago',stack:'Python, FastAPI, Django, PostgreSQL, Docker, Kubernetes, React, Next.js, Flutter',contact:'github.com/yohannes003'};
+$('in').onkeydown=e=>{if(e.key==='Escape')$('term').hidden=true;if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase();e.target.value='';if(!v)return;const o=$('out');
+ if(v==='clear'){o.textContent='';return}
+ let r=cmds[v]||'Unknown command. Try help.';
+ if(v.startsWith('open ')){const i=names.indexOf(v.slice(5));if(i>=0){document.querySelectorAll('section')[i].scrollIntoView({behavior:still.matches?'auto':'smooth'});r='Opening '+names[i]}}
+ o.textContent+='> '+v+'\n'+r+'\n';o.scrollTop=o.scrollHeight};
+let started=false;
+function start(){if(started)return;started=true;build();requestAnimationFrame(frame);addEventListener('resize',build)}
+document.fonts.load('800 40px Unbounded').then(start,start);setTimeout(start,1500);
+</script>
+</body></html>
