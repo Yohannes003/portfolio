@@ -1,36 +1,22 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Figtree, Geist_Mono } from 'next/font/google';
 import { PROFILE } from '@/data/portfolio';
 import './globals.css';
 
-const fraunces = Fraunces({
+const sans = Figtree({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-fraunces',
+  variable: '--font-sans',
   display: 'swap',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const mono = Geist_Mono({
   subsets: ['latin'],
-  // 800 is the weight the particle wordmark rasterises at.
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-ibm-plex-mono',
+  variable: '--font-mono-face',
   display: 'swap',
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#090B0E' },
-    { media: '(prefers-color-scheme: light)', color: '#F8FAFC' },
-  ],
+  themeColor: '#050507',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -81,19 +67,11 @@ export default function RootLayout({
     },
   };
 
-  // Prevent theme flash before hydration
-  const themeInitScript = `try{var t=localStorage.getItem('yohannes-theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark';}catch(e){document.documentElement.dataset.theme='dark';}`;
-
   return (
     <html
       lang="en"
-      data-theme="dark"
-      suppressHydrationWarning
-      className={`${fraunces.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body>
         <script
           type="application/ld+json"

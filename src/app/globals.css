@@ -1,72 +1,44 @@
 @import "tailwindcss";
 
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #090b0e;
-  --bg-alt: #0d1015;
-  --surface: #11151b;
-  --surface-hover: #171c24;
-  --rule: rgba(241, 245, 249, 0.11);
-  --rule-strong: rgba(241, 245, 249, 0.22);
-  --ink: #f1f5f9;
-  --ink-soft: #b2bdcc;
-  --ink-muted: #768497;
-  --accent: #2dd4bf;
-  --accent-ink: #041311;
-  --accent-soft: rgba(45, 212, 191, 0.12);
-  --header-bg: rgba(9, 11, 14, 0.82);
-  --frame-bg: #12161d;
-  --shadow: 0 28px 70px -30px rgba(0, 0, 0, 0.72);
-  --grain-opacity: 0.035;
+/* Same test as `wide` in world.ts: on upright screens the particles sit above the text, not beside it. */
+@custom-variant tall (@media (max-aspect-ratio: 21/20));
+
+@theme inline {
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f8fafc;
-  --bg-alt: #f1f5f9;
-  --surface: #ffffff;
-  --surface-hover: #f1f5f9;
-  --rule: rgba(15, 23, 42, 0.11);
-  --rule-strong: rgba(15, 23, 42, 0.22);
-  --ink: #0b1120;
-  --ink-soft: #3f4c5e;
-  --ink-muted: #64748b;
-  --accent: #0f766e;
-  --accent-ink: #f8fafc;
-  --accent-soft: rgba(15, 118, 110, 0.1);
-  --header-bg: rgba(248, 250, 252, 0.84);
-  --frame-bg: #e8eef5;
-  --shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.18);
-  --grain-opacity: 0.022;
+:root {
+  color-scheme: dark;
+  --bg: #050507;
+  --surface: #101014;
+  --rule: rgba(255, 255, 255, 0.13);
+  --rule-strong: rgba(255, 255, 255, 0.3);
+  --ink: #f5f5f7;
+  --ink-soft: #b3b3bd;
+  --ink-muted: #85858f;
+  --accent: #b9b6ff;
+  --accent-ink: #0b0a1c;
 }
 
 @layer base {
   html {
-    background-color: var(--bg);
-    color: var(--ink);
-    scroll-padding-top: 76px;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+    background: var(--bg);
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg);
     color: var(--ink);
-    font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
-    transition: background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
   }
 
   ::selection {
@@ -76,171 +48,149 @@
 
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
-.font-editorial {
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-optical-sizing: auto;
+/* Faint violet depth behind the particles, darkening to the edges */
+.vignette {
+  background: radial-gradient(ellipse 75% 65% at 50% 38%, #100f1a, var(--bg) 78%);
 }
 
-.font-sans-clean {
-  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+/* Full-screen stops: the old one clears at once, the new one waits for the particles */
+[data-stop] {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  opacity: 0;
+  visibility: hidden;
+  outline: none;
+  transition:
+    opacity 0.15s ease-out,
+    visibility 0s 0.15s;
 }
 
-.font-mono-label {
-  font-family: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+[data-stop='on'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.5s ease-out 0.6s,
+    visibility 0s;
 }
 
-/* Subtle seamless theme transitions across bordered surfaces */
-.theme-surface {
-  transition: background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+/* Drawn by the particles first, so the text arrives last */
+#about[data-stop='on'] {
+  transition-delay: 1.3s, 0s;
 }
 
-.surface-grain {
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
+/* Keeps the words readable over the bright shirt and jacket */
+.film-title,
+.film-credits {
+  text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg);
 }
 
-.thin-scroll::-webkit-scrollbar {
-  width: 6px;
+/* Home closes like a film title: the letters drift together, then the credits */
+#home[data-stop='on'] .film-title {
+  animation: film-title 2s cubic-bezier(0.16, 1, 0.3, 1) 1s backwards;
 }
 
-.thin-scroll::-webkit-scrollbar-track {
-  background: transparent;
+#home[data-stop='on'] .film-credits {
+  animation: film-credits 1s ease-out 1.9s backwards;
 }
 
-.thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--rule-strong);
-  border-radius: 999px;
+@keyframes film-title {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.12);
+  }
 }
 
-.thin-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+@keyframes film-credits {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
-/* Balanced headline wrapping — no orphan words in large editorial type */
-h1,
-h2,
-h3 {
-  text-wrap: balance;
+/* Stands in for the particle portrait when there is no WebGL or no JavaScript */
+.flat-portrait {
+  display: none;
+  position: absolute;
+  inset: 12vh 0 auto;
+  margin-inline: auto;
+  width: auto;
+  height: 62vh;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
 }
 
-p {
-  text-wrap: pretty;
+[data-flat] .flat-portrait {
+  display: block;
 }
 
-/* The availability pulse is decorative; never animate it for reduced motion */
+/* The cut-out has no background, so its lower edge melts into the page */
+.portrait {
+  /* Lifts dark hair off the near-black page */
+  background: radial-gradient(closest-side at 50% 42%, #3a3650, transparent);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-ping {
+  [data-stop][data-stop] {
+    transition: none;
+  }
+
+  #home[data-stop] :is(.film-title, .film-credits) {
     animation: none;
   }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
 }
 
-/* Printing the portfolio should produce a clean dossier, not a dark screenshot */
 @media print {
   :root {
     --bg: #ffffff;
-    --bg-alt: #ffffff;
-    --surface: #ffffff;
-    --ink: #0b1120;
-    --ink-soft: #334155;
-    --ink-muted: #64748b;
-    --rule: rgba(15, 23, 42, 0.2);
-    --rule-strong: rgba(15, 23, 42, 0.35);
-    --accent: #0f766e;
+    --ink: #111114;
+    --ink-soft: #333338;
+    --ink-muted: #55555c;
   }
 
-  header,
   canvas,
-  .surface-grain,
-  [role='dialog'] {
+  .vignette,
+  [data-gate] {
     display: none !important;
   }
 
-  body {
-    background: #fff !important;
-    color: #000 !important;
+  main {
+    opacity: 1 !important;
   }
 
-  section,
-  footer {
-    break-inside: avoid;
-    padding-block: 1.25rem !important;
+  main * {
+    color: #111114 !important;
   }
 
-  a[href^='http']::after {
-    content: ' (' attr(href) ')';
-    font-size: 0.75em;
-    color: #475569;
-  }
-}
-
-/* Core-stack ribbon: track holds two identical lanes, so -50% is seamless */
-@keyframes marquee-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-.marquee-track {
-  animation: marquee-drift 38s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
-/* Inline link underline that wipes in from the left rather than snapping on */
-.link-wipe {
-  background-image: linear-gradient(var(--accent), var(--accent));
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% 1px;
-  transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
-}
-
-.link-wipe:hover,
-.link-wipe:focus-visible {
-  background-size: 100% 1px;
-  color: var(--accent);
-}
-
-/* Mask reveal for display headings. Kept in CSS so the markup is identical on
-   server and client, and so reduced motion is handled by the browser. */
-.reveal-mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.12em;
-}
-
-.reveal-mask > * {
-  transform: translateY(112%);
-  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal-mask.is-shown > * {
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-mask {
-    overflow: visible;
+  [data-stage],
+  main,
+  [data-stop] {
+    position: static !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 
-  .reveal-mask > * {
-    transform: none;
-    transition: none;
+  [data-stop] > div {
+    min-height: 0;
+    padding-block: 1rem;
   }
 }

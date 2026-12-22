@@ -1,5 +1,5 @@
-import { PortfolioClient } from '@/components/PortfolioClient';
+import { Portfolio } from '@/components/Portfolio';
 
 export default function HomePage() {
-  return <PortfolioClient />;
+  return <Portfolio />;
 }
