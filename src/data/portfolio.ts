@@ -1,26 +1,30 @@
 export type DiagramId =
+  | 'westpharma'
+  | 'enatcare'
   | 'hospital'
   | 'marketpulse'
   | 'pulseboard'
   | 'talentlens'
   | 'sociallens';
 
-export type ProjectCategory = 'All' | 'Healthcare' | 'OSINT & Data' | 'AI & RAG' | 'Analytics';
+export type ProjectCategory = 'Healthcare' | 'OSINT & Data' | 'AI & RAG' | 'Analytics';
 
 export interface ProjectItem {
   id: string;
   number: string;
   title: string;
   subtitle: string;
-  category: Exclude<ProjectCategory, 'All'>;
+  category: ProjectCategory;
   year: string;
   role: string;
   context: string;
   metric: string;
   metricLabel: string;
   diagram: DiagramId;
-  image: string;
-  imageAlt: string;
+  /** Real product screenshots only. */
+  image?: string;
+  imageAlt?: string;
+  gallery?: { src: string; alt: string; width: number; height: number }[];
   summary: string;
   overview: string;
   highlights: string[];
@@ -46,13 +50,6 @@ export interface SkillGroup {
   items: string[];
 }
 
-export interface ArchiveItem {
-  title: string;
-  domain: string;
-  summary: string;
-  stack: string[];
-}
-
 export const PROFILE = {
   name: 'Yohannes Getu',
   fullTitle: 'Yohannes Getu — Senior Full-Stack Developer',
@@ -61,7 +58,7 @@ export const PROFILE = {
   role: 'Senior Full-Stack Developer',
   location: 'Addis Ababa, Ethiopia',
   timezone: 'EAT (UTC+3)',
-  remoteStatus: 'Open to Remote Work',
+  remoteStatus: 'Open to Remote and On-Site Work',
   email: 'yohannes.g3tu@gmail.com',
   phone: '+251 967 821 854',
   phoneHref: '+251967821854',
@@ -69,38 +66,92 @@ export const PROFILE = {
   githubHandle: 'github.com/yohannes003',
   linkedinUrl: 'https://www.linkedin.com/in/yohannes-getu-130720238',
   linkedinHandle: 'linkedin.com/in/yohannes-getu-130720238',
+  /** Cut-out portrait in /public with a transparent background. Shown on home and About. */
+  portrait: '/me.webp' as string | null,
   resumeUrl: '/Yohannes_Getu_Resume.pdf',
   siteUrl: 'https://yohannes-getu.vercel.app',
-  headline: 'I am Yohannes Getu, a senior full-stack developer.',
-  bio: 'I specialize in designing and delivering production backend systems, distributed APIs, data pipelines, and modern web and mobile applications across healthcare, national intelligence, and logistics. Based in Addis Ababa, Ethiopia, I work remotely across time zones and take ownership of software from architecture through deployment.',
+  bio: 'Yohannes Getu is a senior full-stack developer in Addis Ababa, Ethiopia, building APIs, data pipelines, and web and mobile apps for healthcare, national intelligence, and logistics. Also works in data, business and security analysis. Open to remote and on-site work.',
   education: {
     degree: 'B.Sc. in Computer Science',
     institution: "St. Mary's University",
     location: 'Addis Ababa, Ethiopia',
     period: '2022 – 2026',
-    gpa: '3.68 / 4.0',
   },
 } as const;
 
-export const PROOF_METRICS = [
-  { value: '5+ yrs', label: 'Production backend & full-stack delivery' },
-  { value: '5 hospitals', label: 'Live unified platform at BLULABS' },
-  { value: '50%+', label: 'Faster analyst turnaround at INSA' },
-  { value: '10k+/min', label: 'Time-series ingestion in PulseBoard' },
-] as const;
-
-export const PROJECT_CATEGORIES: ProjectCategory[] = [
-  'All',
-  'Healthcare',
-  'OSINT & Data',
-  'AI & RAG',
-  'Analytics',
-];
-
 export const FEATURED_PROJECTS: ProjectItem[] = [
   {
-    id: 'hospital-platform',
+    id: 'westpharma',
     number: '01',
+    title: 'West Pharma',
+    subtitle: 'Company platform for a national pharmaceutical importer',
+    category: 'Healthcare',
+    year: '2026',
+    role: 'Full-Stack Developer',
+    context: 'West Pharma Trading PLC',
+    metric: 'Live',
+    metricLabel: 'westpharma.et',
+    diagram: 'westpharma',
+    image: '/projects/westpharma/home.jpg',
+    imageAlt: 'West Pharma home page with the headline Trusted medicines, delivered to every corner of Ethiopia',
+    gallery: [
+      { src: '/projects/westpharma/products.jpg', alt: 'West Pharma products section with import categories and a moving product carousel', width: 2160, height: 1350 },
+      { src: '/projects/westpharma/mobile.jpg', alt: 'West Pharma home page on a phone', width: 780, height: 1688 },
+    ],
+    summary:
+      'The public site and staff entry point for an Ethiopian importer that has distributed medicines and medical supplies since 2005.',
+    overview:
+      'West Pharma imports medicines, medical equipment and supplies and distributes them to wholesalers across Ethiopia. The platform presents the company, its certificates, products and manufacturing partners, and gives staff a separate sign-in.',
+    highlights: [
+      'A responsive company site covering history, certificates, awards, products, partners and contact.',
+      'Showcase sections driven by structured records, each with its own title, description, order and image, instead of fixed markup.',
+      'Separate thumbnails for showcase images, so carousels do not load full-size files.',
+      'A staff sign-in kept apart from the public pages.',
+    ],
+    architecture: [
+      'Server: Laravel handles routing, sessions and content',
+      'Bridge: Inertia passes page data to the front end without a separate public API',
+      'Interface: React pages styled with Tailwind CSS',
+      'Content: ordered showcase records with full images and WebP thumbnails',
+    ],
+    stack: ['Laravel', 'PHP', 'Inertia', 'React', 'Tailwind CSS'],
+    liveUrl: 'https://westpharma.et',
+  },
+  {
+    id: 'enatcare',
+    number: '02',
+    title: 'EnatCare',
+    subtitle: 'Maternal and child nutrition app for mothers and caregivers',
+    category: 'Healthcare',
+    year: '2026',
+    role: 'Full-Stack Developer',
+    context: 'Selected Project',
+    metric: 'English and Amharic',
+    metricLabel: 'Languages',
+    diagram: 'enatcare',
+    summary:
+      'A mobile and web app that gives mothers and caregivers personalised meals, growth tracking and pregnancy reminders, in English and Amharic.',
+    overview:
+      'EnatCare supports families through pregnancy and early childhood. Each person sets up a profile as a mother or caregiver, and the app shapes its meals, articles and reminders around that stage. The same accounts and favourites work on the phone and on the web.',
+    highlights: [
+      'Profiles for mothers and caregivers, with pregnancy or postpartum dating, height and weight, and breastfeeding status.',
+      'A meal planner with filters, meal details and favourites that stay in sync between mobile and web through one shared API.',
+      'A learning library filtered by role and age, searchable, with a switch between English and Amharic.',
+      'Antenatal care dates and in-app reminders, shown in the Ethiopian or Gregorian calendar.',
+      'An import pipeline that turns the content spreadsheet into database records, so meals and articles are updated without touching app code.',
+    ],
+    architecture: [
+      'Mobile: Flutter with GoRouter, Dio for requests and Hive for local preferences and cache',
+      'API: Node and Express, shared by the mobile and web apps',
+      'Data: PostgreSQL through Prisma, with one like or dislike per person and meal enforced in the schema',
+      'Content: Excel to CSV to PostgreSQL',
+    ],
+    stack: ['Flutter', 'Node.js', 'Express', 'Prisma', 'PostgreSQL'],
+    liveUrl: 'https://enatcare.net',
+  },
+  {
+    id: 'hospital-platform',
+    number: '03',
     title: 'Multi-Hospital Care Platform',
     subtitle: 'Unified operations, pharmacy & billing across 5 live sites',
     category: 'Healthcare',
@@ -110,10 +161,8 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     metric: '5 sites',
     metricLabel: 'Live in production',
     diagram: 'hospital',
-    image: '/projects/hospital-platform.jpg',
-    imageAlt: 'Multi-hospital management web and mobile platform displayed on clean studio hardware',
     summary:
-      'Built from scratch across web and Flutter mobile — unifying hospital operations, pharmacy management, and cashier/billing on one shared codebase.',
+      'Built from scratch across web and Flutter mobile. Hospital operations, pharmacy and billing share one codebase.',
     overview:
       'Designed and shipped a unified Healthcare Management System running across 5 hospitals with doctors, pharmacists, cashiers, and administrators relying on it daily. All deployments run from a single codebase with hospital-specific configuration.',
     highlights: [
@@ -132,7 +181,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: 'marketpulse',
-    number: '02',
+    number: '04',
     title: 'MarketPulse',
     subtitle: 'Full-stack OSINT & transformer sentiment pipeline',
     category: 'OSINT & Data',
@@ -142,8 +191,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     metric: 'Automated',
     metricLabel: 'Airflow orchestration',
     diagram: 'marketpulse',
-    image: '/projects/marketpulse.jpg',
-    imageAlt: 'MarketPulse OSINT intelligence dashboard showing trend lines and global signal sources',
     summary:
       'Continuously scrapes news sites, social feeds, and public records, scores sentiment with fine-tuned transformers, and surfaces trends in a React dashboard.',
     overview:
@@ -164,7 +211,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: 'pulseboard',
-    number: '03',
+    number: '05',
     title: 'PulseBoard',
     subtitle: 'Real-time operational analytics & webhook alerting',
     category: 'Analytics',
@@ -174,8 +221,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     metric: '10k+/min',
     metricLabel: 'Events ingested',
     diagram: 'pulseboard',
-    image: '/projects/pulseboard.jpg',
-    imageAlt: 'PulseBoard real-time time-series analytics and threshold alerting interface',
     summary:
       'Multi-tenant analytics platform ingesting 10,000+ time-series events per minute into TimescaleDB, streaming live charts over WebSocket.',
     overview:
@@ -196,7 +241,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: 'talentlens',
-    number: '04',
+    number: '06',
     title: 'TalentLens',
     subtitle: 'RAG-powered hiring intelligence & candidate ranking',
     category: 'AI & RAG',
@@ -206,8 +251,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     metric: 'Cited RAG',
     metricLabel: 'Nightly embedding refresh',
     diagram: 'talentlens',
-    image: '/projects/talentlens.jpg',
-    imageAlt: 'TalentLens RAG hiring intelligence workspace with layered candidate match cards',
     summary:
       'Ingests job descriptions and CVs into Pinecone so hiring managers can query pools in plain English and get cited match reports with gap analysis.',
     overview:
@@ -228,7 +271,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: 'sociallens',
-    number: '05',
+    number: '07',
     title: 'SocialLens',
     subtitle: 'Distributed sentiment & emerging trend analyzer',
     category: 'OSINT & Data',
@@ -238,8 +281,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     metric: 'BERT + NLP',
     metricLabel: 'Topic clustering',
     diagram: 'sociallens',
-    image: '/projects/sociallens.jpg',
-    imageAlt: 'SocialLens sentiment and emerging topic cluster network visualization',
     summary:
       'Distributed scraping and NLP clustering pipeline pulling posts across platforms to detect sentiment shifts and trending topics early.',
     overview:
@@ -290,7 +331,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     period: 'Jul 2023 – Present',
     role: 'Software Developer',
-    company: 'INSA — Information Network Security Agency',
+    company: 'INSA, Information Network Security Agency',
     location: 'Addis Ababa, Ethiopia',
     type: 'Full-Time',
     summary:
@@ -328,7 +369,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
   {
     label: 'Backend',
-    items: ['FastAPI', 'Django', 'Flask', 'REST APIs', 'Microservices', 'Nginx', 'Redis', 'JWT', 'OAuth2'],
+    items: ['FastAPI', 'Django', 'Flask', 'Node.js', 'REST APIs', 'Microservices', 'Nginx', 'Redis', 'JWT', 'OAuth2'],
   },
   {
     label: 'Frontend & Mobile',
@@ -371,83 +412,9 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
 ];
 
-export const ARCHIVE_PROJECTS: ArchiveItem[] = [
-  {
-    title: 'Zeta OSINT',
-    domain: 'Intelligence Platform',
-    summary: 'Multi-tenant OSINT platform with retrieval-augmented chat and built-in observability.',
-    stack: ['Multi-Tenant', 'RAG', 'Monitoring'],
-  },
-  {
-    title: 'CaseTrack',
-    domain: 'Security Workflow',
-    summary: 'Case management locked down with MFA, role separation, and tamper-evident audit logs.',
-    stack: ['FastAPI', 'PostgreSQL', 'MinIO', 'Next.js'],
-  },
-  {
-    title: 'SELAM',
-    domain: 'Financial Oversight',
-    summary: 'Social media intelligence pipeline built for financial sector oversight.',
-    stack: ['Python', 'NLP', 'Monitoring'],
-  },
-  {
-    title: 'Gurshago',
-    domain: 'Food Delivery',
-    summary: 'Food delivery product for Addis Ababa with a brand rooted in the gursha.',
-    stack: ['Flutter', 'Django', 'PostgreSQL'],
-  },
-];
-
-export interface ProcessStep {
-  step: string;
-  title: string;
-  body: string;
-  markers: string[];
-}
-
-/**
- * How the work actually runs. Every claim here is drawn from the delivery
- * record above rather than invented — edit the wording to taste, but keep it
- * tied to something a reviewer can check.
- */
-export const PROCESS: ProcessStep[] = [
-  {
-    step: '01',
-    title: 'Model the domain first',
-    body: 'Before any endpoint exists I settle the data model and the boundaries between domains. On the hospital platform that meant decoupling operations, pharmacy and billing at the API layer while they still shared one patient and billing core.',
-    markers: ['Schema design', 'Domain boundaries', 'Contract-first APIs'],
-  },
-  {
-    step: '02',
-    title: 'Make isolation structural',
-    body: 'Multi-tenant separation belongs in the query layer, not in review comments. At INSA each tenant gets isolated pipelines and scoped access enforced where the data is read, backed by RBAC and immutable audit logs on every access event.',
-    markers: ['Tenant isolation', 'RBAC', 'Audit trails'],
-  },
-  {
-    step: '03',
-    title: 'Hold up under real load',
-    body: 'Systems are tuned against their actual peak, not a synthetic one. Clinical peak traffic was absorbed with async processing, Redis caching on hot endpoints and targeted SQL work; PulseBoard sustains 10,000+ events a minute into TimescaleDB.',
-    markers: ['Async processing', 'Caching', 'Query optimisation'],
-  },
-  {
-    step: '04',
-    title: 'Own it through deployment',
-    body: 'I stay with a system past the merge — containerised, deployed, instrumented, and running in production. Five hospital deployments run from a single configurable codebase, which is only maintainable if one person is accountable end to end.',
-    markers: ['Docker', 'CI/CD', 'Production ownership'],
-  },
-];
-
-/** Core stack, surfaced as a continuous ribbon under the skills grid. */
+/** Tools to lead with; highlighted in the skills list. */
 export const CORE_STACK = [
   'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'TypeScript', 'React', 'Next.js',
   'Flutter', 'Docker', 'Kubernetes', 'Apache Airflow', 'TimescaleDB', 'LangChain',
   'PyTorch', 'Kafka', 'Go',
-] as const;
-
-/** Practical answers to the questions a remote hire actually raises. */
-export const ENGAGEMENT = [
-  { label: 'Time zone', value: 'EAT / UTC+3', note: 'Overlaps European business hours in full, and US Eastern mornings' },
-  { label: 'Engagement', value: 'Full-time or contract', note: 'Remote, with a track record across both' },
-  { label: 'Focus', value: 'Backend & full-stack', note: 'APIs, data pipelines, distributed systems' },
-  { label: 'Fastest route', value: 'Email', note: 'Goes straight to me, no gatekeeping' },
 ] as const;
