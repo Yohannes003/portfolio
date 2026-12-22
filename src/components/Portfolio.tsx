@@ -31,7 +31,6 @@ import {
 } from '@/data/portfolio';
 import { SOCIAL_ICONS } from '@/data/social-icons';
 import { TOOL_ICONS } from '@/data/tool-icons';
-import { createAmbience, type Ambience } from '@/lib/ambience';
 import { ACCENT, riderSpot, type SceneId } from '@/lib/formations';
 import { Decode } from './Decode';
 import { WorldCanvas } from './WorldCanvas';
@@ -49,9 +48,6 @@ const WORK_FROM = STOPS.findIndex((s) => s.id === 'work');
 const WORK_TO = STOPS.findIndex((s) => s.id === 'experience') - 1;
 const PORTRAIT = { width: 790, height: 810 };
 const CORE = new Set<string>(CORE_STACK);
-const SEEN = 'yohannes-entered';
-
-type Phase = 'gate' | 'intro' | 'live';
 
 const strong = 'font-semibold text-white transition-colors hover:text-[var(--accent)]';
 const NAV = [
@@ -162,40 +158,9 @@ function canScroll(el: HTMLElement | null, delta: number) {
 }
 
 export function Portfolio() {
-  const [phase, setPhase] = useState<Phase>('gate');
-  const [introScene, setIntroScene] = useState<SceneId>('name');
-  const [closeUp, setCloseUp] = useState(false);
   const [active, setActive] = useState(0);
-  const [sound, setSound] = useState(false);
   const [copied, setCopied] = useState(false);
   const [job, setJob] = useState<JobScene>('job-insa');
-  const timers = useRef<number[]>([]);
-  const audio = useRef<Ambience | null>(null);
-
-  const finish = useCallback(() => {
-    timers.current.forEach((t) => window.clearTimeout(t));
-    setCloseUp(false);
-    try {
-      sessionStorage.setItem(SEEN, '1');
-    } catch {
-      // Private mode: the intro simply plays again next time.
-    }
-    setPhase('live');
-  }, []);
-
-  // Returning visitors, deep links and reduced motion go straight in.
-  useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN) !== null;
-    } catch {
-      // Storage unavailable.
-    }
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!seen && !calm && !window.location.hash) return;
-    const id = window.setTimeout(finish, 0);
-    return () => window.clearTimeout(id);
-  }, [finish]);
 
   const activeRef = useRef(0);
   const show = useCallback((index: number) => {
@@ -223,7 +188,6 @@ export function Portfolio() {
 
   // One gesture, one stop. Long stops scroll normally until they reach an edge.
   useEffect(() => {
-    if (phase !== 'live') return;
     let lastWheel = 0;
     let lastMove = 0;
     let touchY = 0;
@@ -277,43 +241,7 @@ export function Portfolio() {
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [phase, show]);
-
-  useEffect(
-    () => () => {
-      timers.current.forEach((t) => window.clearTimeout(t));
-      audio.current?.close();
-    },
-    []
-  );
-
-  const setAmbience = (on: boolean) => {
-    audio.current ??= createAmbience();
-    audio.current.set(on);
-    setSound(on);
-  };
-
-  /** The opening: three lines, then a face in close-up, then the camera pulls back to Home. */
-  const play = (from: SceneId) => {
-    timers.current.forEach((t) => window.clearTimeout(t));
-    setPhase('intro');
-    setIntroScene(from);
-    const start = from === 'name' ? 2600 : 0;
-    const cues: [number, () => void][] = [
-      [start, () => setIntroScene('hello')],
-      [start + 3200, () => setIntroScene('unseen')],
-      [start + 6500, () => setIntroScene('reveal')],
-      [start + 9300, () => { setCloseUp(true); setIntroScene('home'); }],
-      [start + 12700, () => { setCloseUp(false); audio.current?.hit(); }],
-      [start + 14300, finish],
-    ];
-    timers.current = cues.map(([at, cue]) => window.setTimeout(cue, at));
-  };
-
-  const enter = (withSound: boolean) => {
-    if (withSound) setAmbience(true);
-    play('hello');
-  };
+  }, [show]);
 
   const copyEmail = async () => {
     try {
@@ -325,72 +253,31 @@ export function Portfolio() {
     }
   };
 
-  const live = phase === 'live';
   const here = STOPS[active].id;
   const worldScene = here === 'experience' ? job : here;
   /** Shared wiring for a full-screen stop. */
   const stop = (id: string) => {
-    const on = live && STOPS[active].id === id;
+    const on = STOPS[active].id === id;
     return { id, tabIndex: -1, inert: !on, 'data-stop': on ? 'on' : 'off' } as const;
   };
-  const isOn = (id: string) => live && STOPS[active].id === id;
-  const chrome = `transition-opacity duration-1000 ${live ? 'opacity-100' : 'pointer-events-none opacity-0'}`;
+  const isOn = (id: string) => STOPS[active].id === id;
 
   return (
     <div data-stage className="fixed inset-0 overflow-hidden">
       <div className="fixed inset-0">
-        <WorldCanvas scene={live ? worldScene : introScene} closeUp={closeUp} portrait={PROFILE.portrait} />
+        <WorldCanvas scene={worldScene} portrait={PROFILE.portrait} />
       </div>
-
-      {/* Letterbox, only while the film runs */}
-      {['top-0', 'bottom-0'].map((edge) => (
-        <div
-          key={edge}
-          aria-hidden="true"
-          data-gate
-          className={`pointer-events-none fixed inset-x-0 z-20 h-[12vh] bg-black transition-transform duration-[1400ms] ease-in-out ${edge} ${phase === 'intro' && introScene === 'home' ? '' : edge === 'top-0' ? '-translate-y-full' : 'translate-y-full'}`}
-        />
-      ))}
-
-      {phase !== 'live' && (
-        <div className="fixed inset-0 z-30" data-gate>
-          {phase === 'gate' ? (
-            <div className="absolute inset-x-0 top-[56%] flex flex-col items-center gap-7 px-6 text-center">
-              <p className="font-mono text-xs text-[var(--ink-muted)]">
-                senior full-stack developer, addis ababa
-              </p>
-              <div className="flex items-center gap-5 text-base">
-                <button type="button" onClick={() => enter(true)} className="py-2 font-semibold text-white hover:text-[var(--accent)]">
-                  Enter with sound
-                </button>
-                <span aria-hidden="true" className="h-4 w-px bg-[var(--rule-strong)]" />
-                <button type="button" onClick={() => enter(false)} className="py-2 text-[var(--ink-soft)] hover:text-white">
-                  Enter quietly
-                </button>
-              </div>
-            </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={finish}
-            className="absolute bottom-6 right-6 p-2 font-mono text-xs text-[var(--ink-soft)] hover:text-white md:right-8"
-          >
-            skip intro
-          </button>
-        </div>
-      )}
 
       {/* Fixed controls around the edge */}
       <header
-        inert={!live}
-        className={`fixed inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-[var(--bg)] from-60% to-transparent px-6 pb-8 pt-6 font-mono text-xs leading-[1.9] md:px-8 ${chrome}`}
+        className={`fixed inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-[var(--bg)] from-60% to-transparent px-6 pb-8 pt-6 font-mono text-xs leading-[1.9] md:px-8`}
       >
         <div>
           <a href="#home" className="text-white">
             yohannes getu
           </a>
           <p className="hidden text-[var(--ink-muted)] sm:block">
-            <Decode text="senior full-stack developer" on={live} />
+            <Decode text="senior full-stack developer" on />
           </p>
         </div>
         <nav aria-label="Primary" className="flex gap-4 text-[var(--ink-soft)] sm:gap-6">
@@ -416,21 +303,12 @@ export function Portfolio() {
       </header>
 
       <div
-        inert={!live}
-        className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between bg-gradient-to-t from-[var(--bg)] to-transparent px-6 pb-5 pt-10 font-mono text-xs md:px-8 ${chrome}`}
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-end bg-gradient-to-t from-[var(--bg)] to-transparent px-6 pb-5 pt-10 font-mono text-xs md:px-8`}
       >
-        <button
-          type="button"
-          aria-pressed={sound}
-          onClick={() => setAmbience(!sound)}
-          className="pointer-events-auto py-2 text-[var(--ink-soft)] hover:text-white"
-        >
-          sound {sound ? 'on' : 'off'}
-        </button>
         <div className="pointer-events-auto flex flex-col items-end gap-4">
           <div className="flex items-center gap-3">
           <span className="hidden text-[var(--ink-muted)] sm:inline">
-            <Decode text={STOPS[active].label} on={live} />
+            <Decode text={STOPS[active].label} on />
           </span>
           {([[-1, 'Previous stop', ArrowUp], [1, 'Next stop', ArrowDown]] as const).map(([delta, label, Icon]) => (
             <button
@@ -448,7 +326,7 @@ export function Portfolio() {
         </div>
       </div>
 
-      <main inert={!live} className={`absolute inset-0 z-10 ${chrome}`}>
+      <main className="absolute inset-0 z-10">
         <section {...stop('home')} aria-label="Introduction">
           {PROFILE.portrait && (
             <Image
@@ -473,9 +351,6 @@ export function Portfolio() {
                 <a href="#work" className={strong}>See my work</a>
                 <a href="#about" className={strong}>About me</a>
                 <a href="#contact" className={strong}>Get in touch</a>
-                <button type="button" onClick={() => play('name')} className="text-[var(--ink-soft)] transition-colors hover:text-white">
-                  Replay intro
-                </button>
               </div>
             </div>
           </div>
@@ -681,7 +556,7 @@ export function Portfolio() {
         </section>
       </main>
       <noscript>
-        <style>{'.flat-portrait{display:block!important}[data-gate]{display:none!important}[data-stage],main{position:static!important}main,header{opacity:1!important;pointer-events:auto!important}[data-stop]{position:static!important;opacity:1!important;visibility:visible!important}'}</style>
+        <style>{'.flat-portrait{display:block!important}[data-stage],main{position:static!important}main,header{opacity:1!important;pointer-events:auto!important}[data-stop]{position:static!important;opacity:1!important;visibility:visible!important}'}</style>
       </noscript>
     </div>
   );

@@ -37,7 +37,7 @@ const vertex = /* glsl */ `
   attribute float aOrbit;
   attribute vec3 aSeed;
   uniform float uMix, uTime, uSize, uStill, uFade, uSpan, uPhaseA, uPhaseB, uSpin;
-  uniform float uPixelFrom, uPixelTo, uCell, uLens, uScan, uSpread, uOpacity;
+  uniform float uPixelFrom, uPixelTo, uCell, uLens, uScan, uOpacity;
   uniform vec3 uOrbitU[3], uOrbitV[3];
   uniform float uOrbitSpeed[3];
   uniform vec2 uPointer;
@@ -83,7 +83,7 @@ const vertex = /* glsl */ `
     float i = clamp((uMix - 0.5 - aSeed.x * 0.12) / 0.38, 0.0, 1.0);
     i = i * i * (3.0 - 2.0 * i);
     float t = smoothstep(0.3, 0.62, uMix);
-    float loose = (1.0 - aDust * 0.75) * uSpread;
+    float loose = (1.0 - aDust * 0.75);
     vec3 jitter = (aSeed * 2.0 - 1.0) * vec3(0.6, 0.45, 1.3);
     vec3 p = mix(
       aFrom + (flow(aFrom, uPhaseA) + jitter) * o * loose,
@@ -216,22 +216,13 @@ function drawGlyphs(sheet: HTMLCanvasElement, font: string) {
   GLYPHS.forEach((glyph, i) => ctx.fillText(glyph, (i + 0.5) * size, size * 0.53));
 }
 
-/** Seconds a full change takes: unhurried in the intro, quick while browsing. */
-const INTRO_DURATION = 2.1;
-/** Seconds the camera takes to pull back from the close-up. */
-const PULL_BACK = 3.6;
-/** How much larger the portrait is in the close-up, and where the eyes are in it. */
-const CLOSE_UP = 3.3;
-const EYES = { x: -0.02, y: 0.215 * PORTRAIT_HEIGHT };
+/** Seconds a full change takes. */
 const DURATION = 1.75;
-const INTRO: ReadonlySet<SceneId> = new Set<SceneId>(['name', 'hello', 'unseen', 'reveal']);
 
 const CAMERA_Z = 6;
 
 export interface World {
   go: (scene: SceneId) => void;
-  /** Holds the portrait in extreme close-up, or pulls back from it. */
-  closeUp: (on: boolean) => void;
   dispose: () => void;
 }
 
@@ -304,7 +295,6 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
     uCell: { value: 0.02 },
     uLens: { value: 1000 },
     uScan: { value: 9 },
-    uSpread: { value: 1 },
     uGlyphs: { value: glyphs },
     uStill: { value: still ? 0 : 1 },
     uOpacity: { value: small ? 0.5 : 0.36 },
@@ -338,28 +328,20 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
   const place = { x: 0, y: 0, s: 1 };
   const accentTarget = new Color(ACCENT[first]);
 
-  /** 1 in close-up, 0 at rest. `pull` runs 0 to 1 while the camera pulls back. */
-  let zoom = 0;
-  let pull = 1;
-
   const layout = () => {
     const wide = viewW > viewH * 1.05;
     if (current === 'home') {
       // Upright screens keep the picture above the words, whatever their height.
       const room = 1 - 270 / Math.max(500, box.clientHeight);
       const rest = wide ? 0.92 : Math.min((room * viewH) / PORTRAIT_HEIGHT, viewW / 3.3);
-      const near = CLOSE_UP * (wide ? 1 : 0.62);
-      const s = rest * Math.pow(near / rest, zoom);
-      const restY = wide ? 0.24 : viewH * (0.5 - 48 / Math.max(500, box.clientHeight)) - (PORTRAIT_HEIGHT / 2) * rest;
-      // The eyes stay on course while everything else falls away around them.
-      const path = (s - rest) / (near - rest);
-      Object.assign(place, { x: -EYES.x * s * path, y: restY * (1 - path) - EYES.y * s * path, s });
+      const y = wide ? 0.24 : viewH * (0.5 - 48 / Math.max(500, box.clientHeight)) - (PORTRAIT_HEIGHT / 2) * rest;
+      Object.assign(place, { x: 0, y, s: rest });
       return;
     }
     if (centred || ON_PAGE.has(current)) {
       Object.assign(place, { x: 0, y: 0, s: 1 });
     } else if (TEXT[current]) {
-      const y = current === 'name' ? 0.1 : current === 'contact' || current === 'work' ? 0.2 : 0;
+      const y = current === 'contact' || current === 'work' ? 0.2 : 0;
       Object.assign(place, { x: 0, y: viewH * y, s: 1 });
     } else if (wide) Object.assign(place, { x: viewW * 0.23, y: 0, s: Math.min(1, viewW / 7.6) });
     else Object.assign(place, { x: 0, y: viewH * 0.23, s: Math.min(0.62, viewW / 4.4) });
@@ -421,7 +403,7 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
       }
       const o = 1 - Math.pow(1 - clamp((m - clamp(from[j] / span + 0.5) * 0.1) / 0.3), 3);
       const i = smooth(clamp((m - 0.5 - seed[j] * 0.12) / 0.38));
-      const loose = (1 - dust[n] * 0.75) * uniforms.uSpread.value;
+      const loose = (1 - dust[n] * 0.75);
       flow(from[j], from[j + 1], from[j + 2], uniforms.uPhaseA.value, a);
       flow(to[j], to[j + 1], to[j + 2], uniforms.uPhaseB.value, b);
       for (let k = 0; k < 3; k++) {
@@ -439,7 +421,7 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
     riders.get(current)?.forEach((el) => (el.style.opacity = '0'));
     current = next;
     const wide = viewW > viewH * 1.05;
-    const formation = build(next, COUNT, family, viewW * (wide ? (next === 'name' ? 0.36 : next === 'work' ? 0.46 : 0.56) : 0.84), {
+    const formation = build(next, COUNT, family, viewW * (wide ? (next === 'work' ? 0.46 : 0.56) : 0.84), {
       w: viewW,
       h: viewH,
     }, riders.get(next)?.length ?? 0);
@@ -544,27 +526,16 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
       // Slower when logos ride along, so they can be read.
       uniforms.uSpin.value += dt * (riders.has(current) ? 0.4 : 1);
     }
-    uniforms.uMix.value = Math.min(1, uniforms.uMix.value + dt / (INTRO.has(current) || zoom === 1 ? INTRO_DURATION : DURATION));
-    if (pull < 1) {
-      pull = Math.min(1, pull + dt / PULL_BACK);
-      zoom = 1 - pull * pull * pull * (pull * (pull * 6 - 15) + 10);
-      layout();
-    }
+    uniforms.uMix.value = Math.min(1, uniforms.uMix.value + dt / DURATION);
     uniforms.uScan.value = still ? 9 : 2.6 - ((uniforms.uTime.value * 0.9) % 9);
     uniforms.uAccent.value.lerp(accentTarget, ease);
-    // The pull-back is already eased, so it is followed exactly.
-    // Going into the close-up, the last line breaks apart before the camera moves.
-    const waiting = zoom === 1 && pull === 1 && uniforms.uMix.value < 0.3;
-    const follow = pull < 1 ? 1 : waiting ? 0 : ease;
-    group.position.x += (place.x - group.position.x) * follow;
-    baseY += (place.y - baseY) * follow;
+    group.position.x += (place.x - group.position.x) * ease;
+    baseY += (place.y - baseY) * ease;
     // On phones these atoms sit above a long list and scroll away with it.
     const tall = viewW <= viewH * 1.05;
     const scrolled = tall ? (stage()?.scrollTop ?? 0) : 0;
     group.position.y = baseY + (scrolled / box.clientHeight) * viewH;
-    group.scale.setScalar(group.scale.x + (place.s - group.scale.x) * follow);
-    // In close-up the group is enlarged; keep the loose cloud on screen.
-    uniforms.uSpread.value = 1 / Math.max(1, group.scale.x);
+    group.scale.setScalar(group.scale.x + (place.s - group.scale.x) * ease);
     const time = uniforms.uTime.value;
     const m = uniforms.uMix.value;
     const onPage = !centred && ON_PAGE.has(current);
@@ -577,7 +548,7 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
     screen.uniforms.uGlitch.value = still ? 0 : kick + land * 0.14;
     screen.uniforms.uTime.value = time;
     const spin = onPage ? 0 : TEXT[current] ? 0.05 : current === 'home' ? 0.1 : 0.42;
-    const turn = current === 'home' && !still ? pointer.x * 0.22 * (1 - zoom) : 0;
+    const turn = current === 'home' && !still ? pointer.x * 0.22 : 0;
     const drift = onPage ? 0 : 1;
     group.rotation.y += (Math.sin(time * 0.28) * spin + turn - group.rotation.y) * ease;
     group.rotation.x += (Math.cos(time * 0.21) * spin * 0.25 - group.rotation.x) * ease;
@@ -625,16 +596,6 @@ export function createWorld(canvas: HTMLCanvasElement, first: SceneId, centred =
   return {
     go: (next) => {
       if (next !== current) go(next);
-    },
-    closeUp: (on) => {
-      if (on) {
-        zoom = 1;
-        pull = 1;
-      } else if (zoom === 1) {
-        if (still || current !== 'home') zoom = 0;
-        else pull = 0;
-      }
-      layout();
     },
     dispose: () => {
       disposed = true;

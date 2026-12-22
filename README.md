@@ -4,8 +4,7 @@
 
 **Senior Full-Stack Developer · Addis Ababa, Ethiopia**
 
-A portfolio that opens like a film. 42,000 Three.js particles tell a short story, build my face
-out of code, then reshape themselves into a picture of each project and job.
+42,000 Three.js particles build my face out of code, then reshape themselves into a picture of each project and job.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
@@ -65,18 +64,13 @@ pixels attracting more particles.
 Words are sampled from an offscreen canvas. `next/font` self-hosts fonts under a generated family
 name, so the name is read from the CSS variable and sampling waits for `document.fonts`.
 
-### Sound without audio files
-
-`src/lib/ambience.ts` generates the ambient drone with the Web Audio API. It never starts unless a
-visitor asks for it.
-
 ---
 
 ## Features
 
 | | |
 |---|---|
-| **Intro** | Three lines of text, a close-up made of code, then the camera pulls back. Plays once per tab, can be skipped or replayed |
+| **Home** | A portrait drawn in code characters that forms as the page loads |
 | **Navigation** | One full-screen stop at a time: wheel, swipe, arrow keys, `Esc` for home, or a direct link |
 | **Projects** | Each one is an atom whose centre shows what the project does. Where a project collects data, particles stream in from its sources |
 | **Experience** | Choosing a job re-forms the atom: a shield, a medical cross with a heartbeat, a neural network or code braces |
@@ -90,7 +84,7 @@ visitor asks for it.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/preview-intro.jpg" alt="Extreme close-up of a face made of code characters, between black film bars"><br><sub><b>Intro</b></sub></td>
+<td width="50%"><img src="docs/preview-hero.jpg" alt="Home, with a portrait made of code characters"><br><sub><b>Home</b></sub></td>
 <td width="50%"><img src="docs/preview-about.jpg" alt="Portrait, short biography and a list of facts"><br><sub><b>About</b></sub></td>
 </tr>
 <tr>
@@ -121,7 +115,7 @@ visitor asks for it.
 src/
 ├── app/                      Layout, home page, case-study pages, OG card, sitemap
 ├── components/
-│   ├── Portfolio.tsx         Intro, sections and fixed controls
+│   ├── Portfolio.tsx         Sections and fixed controls
 │   ├── Decode.tsx            Labels that resolve out of noise
 │   ├── WorldCanvas.tsx       Loads and hosts the Three.js world
 │   ├── ArchitectureDiagram.tsx
@@ -130,8 +124,7 @@ src/
 │   ├── formations.ts         The shape and colour of every scene
 │   ├── drawings.ts           Line drawings the particles settle into
 │   ├── portrait.ts           Turns the photo into a 3D grid of code
-│   ├── world.ts              Renderer, shaders and morphing
-│   └── ambience.ts           Generated sound
+│   └── world.ts              Renderer, shaders and morphing
 └── data/
     ├── portfolio.ts          Profile, projects, experience, skills
     ├── tool-icons.ts         Logos that orbit in Tools
@@ -164,8 +157,7 @@ pnpm lint         # eslint
 
 Projects, roles and skills live in **`src/data/portfolio.ts`**. A new project also needs a formation
 and colour under the same id in `src/lib/formations.ts`; line drawings go in `src/lib/drawings.ts`.
-The Home and About text is in `src/components/Portfolio.tsx`, the lines of the intro are in `TEXT` in
-`src/lib/formations.ts`, and the portrait is `public/me.webp` (a cut-out with a transparent background).
+The Home and About text is in `src/components/Portfolio.tsx` and the portrait is `public/me.webp` (a cut-out with a transparent background).
 
 ```ts
 // Add a project
@@ -195,7 +187,7 @@ the full-resolution original.
 - Three.js loads after the text, and the page works without WebGL
 - Rendering stops when the canvas is off screen; phones get fewer particles
 - Full keyboard operation with visible focus rings
-- Reduced motion skips the intro and holds every scene still
+- Reduced motion holds every scene still
 
 ---
 

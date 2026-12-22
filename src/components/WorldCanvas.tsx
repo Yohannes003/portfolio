@@ -8,19 +8,13 @@ import type { World } from '@/lib/world';
 interface Props {
   scene: SceneId;
   centred?: boolean;
-  /** Holds the portrait in extreme close-up; letting go pulls the camera back. */
-  closeUp?: boolean;
   portrait?: string | null;
 }
 
-export function WorldCanvas({ scene, centred = false, closeUp = false, portrait = null }: Props) {
+export function WorldCanvas({ scene, centred = false, portrait = null }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const worldRef = useRef<World | null>(null);
   const sceneRef = useRef(scene);
-
-  useEffect(() => {
-    worldRef.current?.closeUp(closeUp);
-  }, [closeUp]);
 
   useEffect(() => {
     sceneRef.current = scene;

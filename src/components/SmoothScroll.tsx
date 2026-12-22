@@ -25,7 +25,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
     rafId = window.requestAnimationFrame(raf);
 
-    // Pause Lenis cleanly during the intro (body overflow hidden)
+    // Pause Lenis whenever the page itself is locked (body overflow hidden)
     const mo = new MutationObserver(() => {
       if (document.body.style.overflow === 'hidden') lenis.stop();
       else lenis.start();

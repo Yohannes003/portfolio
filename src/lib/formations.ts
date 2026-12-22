@@ -4,10 +4,6 @@ import { portraitCode } from './portrait';
 /** Particle formations. Each writes xyz plus an accent weight per particle. */
 
 export type SceneId =
-  | 'name'
-  | 'hello'
-  | 'unseen'
-  | 'reveal'
   | 'home'
   | 'about'
   | 'work'
@@ -37,10 +33,6 @@ export interface Formation {
 type Point = [x: number, y: number, z: number, accent?: number];
 
 export const TEXT: Partial<Record<SceneId, string[]>> = {
-  name: ['yohannes'],
-  hello: ['I’m Yohannes.'],
-  unseen: ['I build the part', 'you never see.'],
-  reveal: ['Until now.'],
   work: ['my work'],
   contact: ['say hello'],
 };
@@ -52,10 +44,6 @@ export const ON_PAGE: ReadonlySet<SceneId> = new Set<SceneId>(['about']);
 export const DUST = 0.1;
 
 export const ACCENT: Record<SceneId, string> = {
-  name: '#a9a6ff',
-  hello: '#a9a6ff',
-  unseen: '#a9a6ff',
-  reveal: '#a9a6ff',
   // The dark end of the portrait's greys.
   home: '#07060d',
   about: '#a9a6ff',
