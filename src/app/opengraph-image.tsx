@@ -16,8 +16,8 @@ export default function OpenGraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '64px 72px',
-          background: '#090B0E',
-          color: '#F1F5F9',
+          background: '#050507',
+          color: '#EEF0F5',
           fontFamily: 'Georgia, serif',
         }}
       >
@@ -27,11 +27,11 @@ export default function OpenGraphImage() {
             alignItems: 'center',
             gap: '12px',
             fontSize: 21,
-            color: '#94A3B8',
+            color: '#A2AABA',
             fontFamily: 'system-ui, sans-serif',
           }}
         >
-          <div style={{ width: 10, height: 10, borderRadius: 999, background: '#2DD4BF' }} />
+          <div style={{ width: 10, height: 10, borderRadius: 999, background: '#B9B6FF' }} />
           <span>{`${PROFILE.role} · ${PROFILE.location}`}</span>
         </div>
 
@@ -39,7 +39,7 @@ export default function OpenGraphImage() {
           <div style={{ display: 'flex', fontSize: 92, fontWeight: 600, lineHeight: 0.98, letterSpacing: '-0.03em' }}>
             {PROFILE.name}
           </div>
-          <div style={{ display: 'flex', fontSize: 34, color: '#2DD4BF', lineHeight: 1.35, fontStyle: 'italic' }}>
+          <div style={{ display: 'flex', fontSize: 34, color: '#B9B6FF', lineHeight: 1.35 }}>
             Backend systems that actually run in production.
           </div>
         </div>
@@ -49,8 +49,8 @@ export default function OpenGraphImage() {
             display: 'flex',
             justifyContent: 'space-between',
             fontSize: 20,
-            color: '#94A3B8',
-            borderTop: '1px solid #1F242D',
+            color: '#A2AABA',
+            borderTop: '1px solid #272D3A',
             paddingTop: '24px',
             fontFamily: 'system-ui, sans-serif',
           }}

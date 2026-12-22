@@ -6,11 +6,11 @@ export const metadata = { title: 'Page not found' };
 export default function NotFound() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center px-6 text-center">
-      <p className="font-mono-label text-xs uppercase tracking-[0.18em] text-[var(--accent)]">
+      <p className="text-sm text-[var(--accent)]">
         Error 404
       </p>
-      <h1 className="mt-5 font-editorial text-[clamp(2.4rem,7vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
-        This page isn’t <span className="italic text-[var(--accent)]">in production</span>.
+      <h1 className="mt-5 text-[clamp(1.9rem,4vw,2.75rem)] font-medium leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
+        This page isn’t <span className="text-[var(--accent)]">in production</span>.
       </h1>
       <p className="mt-5 max-w-[48ch] text-[15px] leading-[1.7] text-[var(--ink-soft)]">
         The route you followed doesn’t resolve. Everything worth seeing lives on the main page.

@@ -16,6 +16,38 @@ interface EdgeDef {
 }
 
 const DIAGRAMS: Record<DiagramId, { tag: string; nodes: NodeDef[]; edges: EdgeDef[] }> = {
+  westpharma: {
+    tag: 'WEB PLATFORM / LIVE',
+    nodes: [
+      { x: 16, y: 26, w: 104, h: 42, label: 'Visitors', sub: 'Public Site' },
+      { x: 16, y: 92, w: 104, h: 42, label: 'Staff', sub: 'Sign-in' },
+      { x: 156, y: 54, w: 108, h: 50, label: 'Laravel', sub: 'Routes + Sessions', accent: true },
+      { x: 300, y: 26, w: 104, h: 42, label: 'React Pages', sub: 'via Inertia' },
+      { x: 300, y: 92, w: 104, h: 42, label: 'Showcase', sub: 'Records + Images' },
+    ],
+    edges: [
+      { from: [120, 47], to: [156, 70] },
+      { from: [120, 113], to: [156, 88] },
+      { from: [264, 70], to: [300, 47] },
+      { from: [264, 88], to: [300, 113] },
+    ],
+  },
+  enatcare: {
+    tag: 'MOBILE + WEB / SHARED API',
+    nodes: [
+      { x: 16, y: 22, w: 104, h: 40, label: 'Flutter App', sub: 'Mobile' },
+      { x: 16, y: 76, w: 104, h: 40, label: 'Web App', sub: 'Browser' },
+      { x: 156, y: 44, w: 108, h: 50, label: 'Express API', sub: 'Node.js', accent: true },
+      { x: 300, y: 48, w: 104, h: 42, label: 'PostgreSQL', sub: 'via Prisma' },
+      { x: 300, y: 124, w: 104, h: 42, label: 'Content Import', sub: 'Excel to CSV' },
+    ],
+    edges: [
+      { from: [120, 42], to: [156, 62] },
+      { from: [120, 96], to: [156, 78] },
+      { from: [264, 69], to: [300, 69] },
+      { from: [352, 124], to: [352, 90] },
+    ],
+  },
   hospital: {
     tag: 'SYSTEM / 5 LIVE HOSPITALS',
     nodes: [
@@ -103,8 +135,8 @@ export function ArchitectureDiagram({ id }: { id: DiagramId }) {
   const spec = DIAGRAMS[id];
 
   return (
-    <div className="theme-surface rounded-xl border border-[var(--rule)] bg-[var(--bg-alt)] p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between font-mono-label text-[10px] tracking-[0.14em] text-[var(--ink-muted)]">
+    <div className="rounded-xl border border-[var(--rule)] bg-[var(--surface)] p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between text-xs text-[var(--ink-muted)]">
         <span>{spec.tag}</span>
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
       </div>
@@ -161,7 +193,7 @@ export function ArchitectureDiagram({ id }: { id: DiagramId }) {
               fill={node.accent ? 'var(--accent-ink)' : 'var(--ink)'}
               fontSize="10.2"
               fontWeight="600"
-              fontFamily="var(--font-ibm-plex-mono), monospace"
+              fontFamily="var(--font-sans), sans-serif"
             >
               {node.label}
             </text>
@@ -173,7 +205,7 @@ export function ArchitectureDiagram({ id }: { id: DiagramId }) {
                 fill={node.accent ? 'var(--accent-ink)' : 'var(--ink-muted)'}
                 fontSize="8.3"
                 opacity={node.accent ? 0.85 : 1}
-                fontFamily="var(--font-ibm-plex-mono), monospace"
+                fontFamily="var(--font-sans), sans-serif"
               >
                 {node.sub}
               </text>

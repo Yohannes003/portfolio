@@ -3,23 +3,6 @@
 import { useEffect, type ReactNode } from 'react';
 import Lenis from 'lenis';
 
-let instance: Lenis | null = null;
-
-/**
- * Scroll to a section by selector. Routed through Lenis when it is running so
- * programmatic jumps share the same inertia as the wheel; falls back to the
- * native API under reduced motion or before Lenis mounts.
- */
-export function scrollToSection(selector: string) {
-  const el = document.querySelector<HTMLElement>(selector);
-  if (!el) return;
-  if (instance) {
-    instance.scrollTo(el, { offset: -72, duration: 1 });
-  } else {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
 /** Smooth inertial scrolling across the entire portfolio (respects reduced motion & modal locks). */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -35,8 +18,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       touchMultiplier: 1.5,
     });
 
-    instance = lenis;
-
     let rafId = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -44,7 +25,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
     rafId = window.requestAnimationFrame(raf);
 
-    // Pause Lenis cleanly when drawer opens (body overflow hidden)
+    // Pause Lenis cleanly during the intro (body overflow hidden)
     const mo = new MutationObserver(() => {
       if (document.body.style.overflow === 'hidden') lenis.stop();
       else lenis.start();
@@ -55,7 +36,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       mo.disconnect();
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
-      instance = null;
     };
   }, []);
 
